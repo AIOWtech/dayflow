@@ -361,6 +361,7 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;min-height:0;accen
 @media(max-width:520px){.landing{padding:0 18px 22px}.landing-nav{height:70px}.landing-nav nav .secondary{display:inline-flex}.landing-nav nav .primary{padding:10px 12px}.landing-copy h1{font-size:clamp(43px,12vw,58px);letter-spacing:-2.8px}.landing-copy>p{font-size:15px}.hero-visual{height:350px;margin:0 -14px}.orb-scene{transform:scale(.72)}.visual-caption{bottom:0}.landing-features{grid-template-columns:1fr 1fr;gap:10px}.landing-features article{padding:18px}.landing-features h3{font-size:15px}.landing-features p{font-size:12px}.landing-bottom{padding:34px 18px}.landing-footer{font-size:11px;line-height:1.8}}
 @media(prefers-reduced-motion:reduce){.orb-scene,.core-orb,.orbit-chip{animation:none!important}.landing *{scroll-behavior:auto!important}}
 
+
 /* Native calendar and automation pages */
 .calendar-panel{padding:22px;margin-bottom:16px}
 .calendar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
