@@ -76,7 +76,11 @@ router.delete("/calendar/events/:id", requireUser, async (req,res) => {
 router.get("/reminders/preferences", requireUser, async (req,res) => {
   try {
     const row=fail(await dbFor(req).from("daily_reminder_preferences").select("enabled,timezone,updated_at").eq("user_id",req.user.id).maybeSingle());
-    res.json(row || {enabled:false,timezone:"UTC"});
+    let senderReady=false;
+    if(process.env.REMINDER_SENDER_USER_ID) {
+      try { const sender=await getGoogleConnection(process.env.REMINDER_SENDER_USER_ID); senderReady=Boolean(sender.connected&&String(sender.email).toLowerCase()==="aiowtechs@gmail.com"); } catch {}
+    }
+    res.json({...({enabled:false,timezone:"UTC"}),...(row||{}),senderReady});
   } catch(error) {
     console.error("Reminder preferences:",error.message);
     res.status(500).json({error:"Could not load reminder preferences."});
@@ -90,7 +94,11 @@ router.put("/reminders/preferences", requireUser, async (req,res) => {
     const row=fail(await dbFor(req).from("daily_reminder_preferences").upsert({
       user_id:req.user.id,enabled:parsed.data.enabled,timezone:parsed.data.timezone,updated_at:new Date().toISOString()
     },{onConflict:"user_id"}).select("enabled,timezone,updated_at").single());
-    res.json(row);
+    let senderReady=false;
+    if(process.env.REMINDER_SENDER_USER_ID) {
+      try { const sender=await getGoogleConnection(process.env.REMINDER_SENDER_USER_ID); senderReady=Boolean(sender.connected&&String(sender.email).toLowerCase()==="aiowtechs@gmail.com"); } catch {}
+    }
+    res.json({...row,senderReady});
   } catch(error) {
     console.error("Save reminder preferences:",error.message);
     res.status(500).json({error:"Could not save reminder preferences."});
@@ -122,7 +130,7 @@ function reminderText(userName, events, tasks, timezone) {
   } else lines.push("No upcoming calendar events in the next 24 hours.");
   lines.push("","OPEN TASKS");
   if(tasks.length) {
-    for(const task of tasks.slice(0,6)) lines.push("- "+String(task.title||task.instruction||"Untitled task").replace(/\s+/g," ").slice(0,110)+" ("+String(task.status||"pending").replaceAll("_"," ")+")");
+    for(const task of tasks.slice(0,6)) lines.push("- "+String(task.title||task.instruction||"Untitled task").replace(/\s+/g," ").slice(0,110)+" ("+String(task.status||"pending").replaceAll("_"," ")+")"+(task.due_at?" — due "+new Intl.DateTimeFormat("en",{timeZone:timezone,month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}).format(new Date(task.due_at)):""));
   } else lines.push("No outstanding tasks. You're all caught up.");
   lines.push("","Open your workspace: https://dayflow-six-lilac.vercel.app/","",
     "You are receiving this reminder because daily reminders are enabled in your Dayflow settings.",
