@@ -143,7 +143,11 @@ router.get("/internal/automation/dispatch", async (req,res) => {
           current.internalPlan = {summary:`Scheduled run: ${workflow.name}`};
           addEvent(current,"info","Started by a scheduled workflow.");
         });
-        const output = await executeTask(task);
+        const savedInstructions = fail(await db.from("workspace_memories")
+          .select("content").eq("user_id", schedule.user_id).eq("category", "instruction")
+          .order("updated_at", { ascending: false }).limit(10));
+        const customInstructions = (savedInstructions || []).map(item => item.content).join("\n").slice(0, 6000);
+        const output = await executeTask(task, customInstructions);
         task = await updateTask(db,schedule.user_id,task.id,current => {
           current.status = output.status;
           if (output.mode) current.mode = output.mode;
