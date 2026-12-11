@@ -32,7 +32,7 @@
   "crons": [
     {
       "path": "/api/internal/automation/dispatch",
-      "schedule": "*/5 * * * *"
+      "schedule": "0 0 * * *"
     }
   ]
 }
