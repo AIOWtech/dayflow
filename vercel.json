@@ -28,5 +28,11 @@
       "src": "/(.*)",
       "dest": "public/$1"
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/internal/automation/dispatch",
+      "schedule": "0 0 * * *"
+    }
   ]
 }

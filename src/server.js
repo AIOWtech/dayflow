@@ -42,6 +42,7 @@ import {
 } from "./lib/google-oauth.js";
 import { executeTask } from "./lib/executor.js";
 import productUpgrades from "./lib/product-upgrades.js";
+import automationRoutes from "./lib/automation.js";
 import { listProjects, createProject, listMemories, createMemory, deleteMemory, listWorkflows, createWorkflow, deleteWorkflow } from "./lib/workspace-intelligence.js";
 
 app.locals.supabase = createAuthClient();
@@ -319,6 +320,25 @@ app.post("/api/tasks/:id/run", requireUser, async (req, res) => {
   try {
     let task = await getTask(db, req.user.id, req.params.id);
     if (!task) return res.status(404).json({ error: "Task not found." });
+
+    const dependencies = await db
+      .from("task_dependencies")
+      .select("depends_on_task_id")
+      .eq("task_id", task.id)
+      .eq("user_id", req.user.id);
+    if (dependencies.error) throw new Error("Could not verify task prerequisites.");
+    if (dependencies.data?.length) {
+      const prerequisiteIds = dependencies.data.map(item => item.depends_on_task_id);
+      const prerequisites = await db.from("tasks").select("id,status").in("id", prerequisiteIds);
+      if (prerequisites.error) throw new Error("Could not verify task prerequisites.");
+      const incomplete = (prerequisites.data || []).filter(item => item.status !== "completed");
+      if (incomplete.length) {
+        return res.status(409).json({
+          error: "This task is waiting for prerequisite tasks to be completed.",
+          blockedBy: incomplete.map(item => item.id)
+        });
+      }
+    }
 
     if (task.mode === "email" && task.status === "awaiting_approval" && !task.approval?.approved) {
       return res.status(409).json({ error: "Review and approve this email before sending." });
@@ -610,6 +630,7 @@ app.delete("/api/workflows/:id", requireUser, async (req,res) => {
 });
 
 app.use("/api", productUpgrades);
+app.use("/api", automationRoutes);
 
 app.use("/api", (_req, res) => {
   res.status(404).json({ error: "API endpoint not found." });
