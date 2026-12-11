@@ -14,7 +14,7 @@ async function loadEvents(force=false){
   const to=new Date(month.getFullYear(),month.getMonth()+1,1).toISOString();
   events=await window.Dayflow.api("/api/calendar/events?from="+encodeURIComponent(from)+"&to="+encodeURIComponent(to));
   eventMonth=key;
- }catch(e){window.Dayflow.toast(e.message,"error")}
+ }catch(e){eventMonth=key;window.Dayflow.toast(e.message,"error")}
  finally{eventBusy=false;if(window.Dayflow.getPage()==="calendar")window.Dayflow.render()}
 }
 function calendarPage(){
@@ -71,7 +71,7 @@ function automationPage(){
 async function loadAutomation(force=false){
  if(automationBusy||(!force&&automationReady))return;automationBusy=true;
  try{const r=await Promise.all([window.Dayflow.api("/api/schedules"),window.Dayflow.api("/api/usage")]);schedules=r[0];usage=r[1];automationReady=true}
- catch(e){window.Dayflow.toast(e.message,"error")}
+ catch(e){automationReady=true;window.Dayflow.toast(e.message,"error")}
  finally{automationBusy=false;if(window.Dayflow.getPage()==="automation")window.Dayflow.render()}
 }
 async function loadDependencies(){
@@ -106,7 +106,7 @@ function wireAutomation(){
 async function loadReminderPrefs(force=false){
  if(prefsBusy||(!force&&prefsReady))return;prefsBusy=true;
  try{prefs=await window.Dayflow.api("/api/reminders/preferences");prefsReady=true}
- catch(e){window.Dayflow.toast(e.message,"error")}
+ catch(e){prefsReady=true;window.Dayflow.toast(e.message,"error")}
  finally{prefsBusy=false;if(window.Dayflow.getPage()==="settings"&&window.Dayflow.getSettingsTab()==="Email reminders")window.Dayflow.render()}
 }
 function reminderSettings(){
