@@ -143,6 +143,7 @@ a{color:var(--blue)}
  .columns{grid-template-columns:1fr!important}
 }
 @media(max-width:760px){
+ #mobileMenu,.close-menu{display:none!important}
  body{padding-bottom:0!important}
  .shell{display:block!important;min-height:100dvh!important}
  .sidebar{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:100%!important;height:auto!important;max-height:76px!important;padding:5px 8px env(safe-area-inset-bottom,5px)!important;border-right:0!important;border-top:1px solid #dce3e8!important;box-shadow:0 -4px 18px #172b3a0d!important;overflow:visible!important;background:#fff!important}
