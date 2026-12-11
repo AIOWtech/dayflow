@@ -29,7 +29,7 @@ function mountAutomation() {
  wrap.innerHTML=`<section class="panel" role="dialog" aria-modal="true" aria-labelledby="dfAutomationTitle">
  <header style="display:flex;justify-content:space-between;align-items:center"><div><small>DAYFLOW AUTOMATION</small><h2 id="dfAutomationTitle">Automation centre</h2></div><button id="dfAutomationClose">Close ×</button></header>
  <nav class="tabs"><button data-atab="schedules">Scheduled workflows</button><button data-atab="dependencies">Task dependencies</button><button data-atab="usage">Usage insights</button></nav>
- <section class="tab active" id="df-tab-schedules"><p class="muted">Run saved workflow templates once, daily, or weekly. Email workflows still require your explicit approval before sending.</p>
+ <section class="tab active" id="df-tab-schedules"><p class="muted">Run saved workflow templates once, daily, or weekly. The current Hobby deployment checks due schedules once per day (UTC), so dispatch may be delayed until the next daily check. Email workflows still require your explicit approval before sending.</p>
  <div class="grid"><label>Workflow template<select id="dfScheduleWorkflow"></select></label><label>Repeat<select id="dfScheduleRepeat"><option value="once">Once</option><option value="daily">Daily</option><option value="weekly">Weekly</option></select></label></div>
  <div class="grid"><label>First run<input id="dfScheduleAt" type="datetime-local"></label><label>Timezone<input id="dfScheduleZone" readonly></label></div>
  <div class="actions"><button class="primary" id="dfScheduleCreate">Create schedule</button><button id="dfScheduleRefresh">Refresh</button></div><div id="dfScheduleList" class="muted">Loading…</div></section>
