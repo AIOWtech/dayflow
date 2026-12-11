@@ -156,7 +156,7 @@ app.post("/api/tasks", requireUser, async (req, res) => {
           .select("content").eq("user_id", req.user.id).eq("category", "instruction")
           .order("updated_at", { ascending: false }).limit(10);
         if (savedInstructions.error) throw new Error("Could not load saved AI instructions.");
-        const preferenceText = (savedInstructions.data || []).map(item => item.content).join("\\n").slice(0, 6000);
+        const preferenceText = (savedInstructions.data || []).map(item => item.content).join("\n").slice(0, 6000);
         const response = await fetch(
           "https://openrouter.ai/api/v1/chat/completions",
           {
@@ -181,7 +181,7 @@ app.post("/api/tasks", requireUser, async (req, res) => {
                     "Steps must contain title and description. " +
                     "Give 3-7 concrete steps. Never claim to have " +
                     "performed external actions." +
-                    (preferenceText ? "\\n\\nUser's saved Dayflow preferences (apply when relevant; do not override safety or task requirements):\\n" + preferenceText : "")
+                    (preferenceText ? "\n\nUser's saved Dayflow preferences (apply when relevant; do not override safety or task requirements):\n" + preferenceText : "")
                 },
                 {
                   role: "user",
@@ -391,7 +391,7 @@ app.post("/api/tasks/:id/run", requireUser, async (req, res) => {
       .select("content").eq("user_id", req.user.id).eq("category", "instruction")
       .order("updated_at", { ascending: false }).limit(10);
     if (savedInstructions.error) throw new Error("Could not load saved AI instructions.");
-    const customInstructions = (savedInstructions.data || []).map(item => item.content).join("\\n").slice(0, 6000);
+    const customInstructions = (savedInstructions.data || []).map(item => item.content).join("\n").slice(0, 6000);
     const output = await executeTask(task, customInstructions);
     task = await updateTask(db, req.user.id, task.id, current => {
       current.status = output.status;
