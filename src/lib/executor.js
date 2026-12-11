@@ -215,7 +215,7 @@ export async function executeTask(task, customInstructions = "") {
   const plan = await ai([
     { role: "system", content: "Return JSON with summary and steps. Steps is an array of 3 to 7 objects containing title and description. Make the plan concrete and actionable." },
     { role: "user", content: instruction }
-  ], true);
+  ], true, customInstructions);
   if (!Array.isArray(plan.steps) || !plan.steps.length) throw new Error("AI returned an invalid plan.");
   return {
     mode,
