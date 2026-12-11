@@ -36,3 +36,9 @@ alter table public.task_dependencies enable row level security;
 drop policy if exists "users manage own task dependencies" on public.task_dependencies;
 create policy "users manage own task dependencies" on public.task_dependencies
 for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- Explicitly expose only these RLS-protected tables to authenticated API users.
+grant select, insert, update, delete on public.scheduled_workflows to authenticated;
+grant select, insert, update, delete on public.task_dependencies to authenticated;
+grant all on public.scheduled_workflows to service_role;
+grant all on public.task_dependencies to service_role;
