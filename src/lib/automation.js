@@ -118,7 +118,7 @@ router.get("/usage", requireUser, async (req,res) => {
 });
 
 // Vercel Cron calls this endpoint. It never sends emails; email workflows stop at approval.
-router.post("/internal/automation/dispatch", async (req,res) => {
+router.get("/internal/automation/dispatch", async (req,res) => {
   const secret = process.env.CRON_SECRET;
   if (!secret || req.headers.authorization !== `Bearer ${secret}`) return res.status(401).json({error:"Unauthorized."});
   try {
