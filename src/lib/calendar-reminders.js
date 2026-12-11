@@ -85,7 +85,7 @@ router.get("/reminders/preferences", requireUser, async (req,res) => {
 router.put("/reminders/preferences", requireUser, async (req,res) => {
   const parsed=z.object({enabled:z.boolean(),timezone:z.string().trim().min(1).max(80)}).safeParse(req.body);
   if(!parsed.success)return res.status(400).json({error:"Invalid reminder preferences."});
-  if(parsed.data.enabled&&!req.user.email)return res.status(400).json({error:"Your account needs a verified email address to receive reminders."});
+  if(parsed.data.enabled&&(!req.user.email||!req.user.email_confirmed_at))return res.status(400).json({error:"Verify your account email address before enabling daily reminders."});
   try {
     const row=fail(await dbFor(req).from("daily_reminder_preferences").upsert({
       user_id:req.user.id,enabled:parsed.data.enabled,timezone:parsed.data.timezone,updated_at:new Date().toISOString()
@@ -171,7 +171,7 @@ router.get("/internal/reminders/dispatch", async (req,res) => {
         const [events,tasks]=await Promise.all([
           db.from("calendar_events").select("title,location,starts_at,ends_at").eq("user_id",pref.user_id)
             .gte("starts_at",new Date().toISOString()).lt("starts_at",new Date(Date.now()+86400000).toISOString()).order("starts_at",{ascending:true}).limit(10),
-          db.from("tasks").select("title,instruction,status").eq("created_by",pref.user_id)
+          db.from("tasks").select("title,instruction,status,due_at").eq("created_by",pref.user_id)
             .not("status","in","(completed,cancelled)").order("updated_at",{ascending:false}).limit(6)
         ]);
         if(events.error||tasks.error)throw new Error("Could not prepare your daily reminder.");
