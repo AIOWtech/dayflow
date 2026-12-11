@@ -43,6 +43,7 @@ import {
 import { executeTask } from "./lib/executor.js";
 import productUpgrades from "./lib/product-upgrades.js";
 import automationRoutes from "./lib/automation.js";
+import calendarReminderRoutes from "./lib/calendar-reminders.js";
 import { listProjects, createProject, listMemories, createMemory, deleteMemory, listWorkflows, createWorkflow, deleteWorkflow } from "./lib/workspace-intelligence.js";
 
 app.locals.supabase = createAuthClient();
@@ -106,6 +107,7 @@ app.get("/api/health", (_req, res) => {
       process.env.GOOGLE_CLIENT_ID &&
       process.env.GOOGLE_CLIENT_SECRET
     ),
+    dailyRemindersConfigured: Boolean(process.env.REMINDER_SENDER_USER_ID && process.env.CRON_SECRET),
     persistence: configured ? "supabase" : "not-configured",
     timestamp: new Date().toISOString()
   });
@@ -642,6 +644,7 @@ app.delete("/api/workflows/:id", requireUser, async (req,res) => {
 
 app.use("/api", productUpgrades);
 app.use("/api", automationRoutes);
+app.use("/api", calendarReminderRoutes);
 
 app.use("/api", (_req, res) => {
   res.status(404).json({ error: "API endpoint not found." });
